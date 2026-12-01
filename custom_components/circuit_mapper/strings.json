@@ -1,0 +1,57 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Circuit Mapper",
+        "description": "Pick the power sensors from your energy monitor. Then turn on Mapping mode, type where you are in Current location, and switch a hair dryer or space heater on at each outlet.",
+        "data": {
+          "name": "Name",
+          "branch_sensors": "Branch circuit power sensors",
+          "mains_sensors": "Mains / leg power sensors (optional)",
+          "notify_service": "Notify service for detections (optional)",
+          "settle_seconds": "Settle time"
+        },
+        "data_description": {
+          "branch_sensors": "One power sensor per monitored breaker (CT clamp).",
+          "mains_sensors": "Whole-house power per leg or phase. Lets Circuit Mapper tell which leg an outlet is on, and spot outlets on circuits no branch clamp measures.",
+          "notify_service": "For example mobile_app_your_phone, so each detection pops up on the phone you carry around.",
+          "settle_seconds": "How long to wait after the first jump for other channels to report. Use at least your monitor's update interval plus a few seconds."
+        }
+      }
+    },
+    "error": {
+      "no_branch": "Choose at least one branch circuit sensor.",
+      "overlap": "A sensor can't be both a branch and a mains sensor."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Circuit Mapper options",
+        "data": {
+          "branch_sensors": "Branch circuit power sensors",
+          "mains_sensors": "Mains / leg power sensors (optional)",
+          "notify_service": "Notify service for detections (optional)",
+          "settle_seconds": "Settle time"
+        },
+        "data_description": {
+          "branch_sensors": "One power sensor per monitored breaker (CT clamp).",
+          "mains_sensors": "Whole-house power per leg or phase.",
+          "notify_service": "For example mobile_app_your_phone.",
+          "settle_seconds": "Use at least your monitor's update interval plus a few seconds."
+        }
+      }
+    },
+    "error": {
+      "no_branch": "Choose at least one branch circuit sensor.",
+      "overlap": "A sensor can't be both a branch and a mains sensor."
+    }
+  },
+  "entity": {
+    "number": { "threshold": { "name": "Detection threshold" } },
+    "sensor": { "last_detection": { "name": "Last detection" } },
+    "switch": { "mapping_mode": { "name": "Mapping mode" } },
+    "text": { "location": { "name": "Current location" } },
+    "todo": { "log": { "name": "Circuit map" } }
+  }
+}
