@@ -25,7 +25,7 @@ async def async_setup_entry(
 
 
 class CircuitMapLog(CircuitMapperEntity, TodoListEntity):
-    """One item per detection, newest first. Check items off as you label them."""
+    """One item per detection, newest first. Checking one off confirms it."""
 
     _attr_icon = "mdi:clipboard-list-outline"
     _attr_supported_features = (
@@ -40,8 +40,8 @@ class CircuitMapLog(CircuitMapperEntity, TodoListEntity):
         return [
             TodoItem(
                 uid=r["uid"],
-                summary=r["summary"],
-                description=r.get("description"),
+                summary=self.mapper.summary(r),
+                description=self.mapper.description(r),
                 status=TodoItemStatus(r.get("status", "needs_action")),
             )
             for r in self.mapper.records

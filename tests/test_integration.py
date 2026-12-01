@@ -171,7 +171,7 @@ async def test_hair_dryer_on_branch_circuit(hass: HomeAssistant, entry, freezer)
 
     # Live status shows the active channel before the detection is final.
     assert hass.states.get(LAST).attributes["active_channels"] == [
-        "Energy Monitor 16 C3 power"
+        "C3 · Energy Monitor 16 C3 power"
     ]
     assert await todo_items(hass) == []
 
@@ -179,21 +179,34 @@ async def test_hair_dryer_on_branch_circuit(hass: HomeAssistant, entry, freezer)
 
     items = await todo_items(hass)
     assert len(items) == 1
-    assert items[0]["summary"] == "Living room, west wall → Energy Monitor 16 C3 power"
+    assert items[0]["summary"] == "Living room, west wall → C3 · Energy Monitor 16 C3 power"
     assert items[0]["description"].startswith("+1500 W · leg Total Power A ·")
+    assert items[0]["description"].endswith("not confirmed yet")
+    assert items[0]["status"] == "needs_action"
 
     last = hass.states.get(LAST)
-    assert last.state == "Living room, west wall → Energy Monitor 16 C3 power"
+    assert last.state == "Living room, west wall → C3 · Energy Monitor 16 C3 power"
     assert last.attributes["channels"] == ["sensor.em_c3_power"]
+    assert last.attributes["short_ids"] == ["C3"]
     assert last.attributes["legs"] == ["Total Power A"]
-    assert last.attributes["circuit_map"] == {
-        "Energy Monitor 16 C3 power": ["Living room, west wall"]
+    assert last.attributes["status"] == "pending"
+    assert last.attributes["circuit_map"] == {}  # nothing confirmed yet
+
+    # Checking it off in the to-do list confirms it.
+    await hass.services.async_call(
+        "todo", "update_item",
+        {"entity_id": LOG, "item": items[0]["uid"], "status": "completed"}, blocking=True,
+    )
+    assert hass.states.get(LAST).attributes["circuit_map"] == {
+        "C3 · Energy Monitor 16 C3 power": ["Living room, west wall"]
     }
 
     assert len(events) == 1
     assert events[0].data["channels"] == ["sensor.em_c3_power"]
     assert len(notify_calls) == 1
-    assert "Energy Monitor 16 C3 power (+1500 W)" in notify_calls[0].data["message"]
+    assert "C3 · Energy Monitor 16 C3 power (+1500 W)" in notify_calls[0].data["message"]
+    actions = notify_calls[0].data["data"]["actions"]
+    assert [a["title"] for a in actions] == ["Confirm", "Discard"]
 
     # Off, move to the next outlet on the same circuit, on again.
     set_power(hass, "sensor.em_c3_power", 40)
@@ -204,8 +217,13 @@ async def test_hair_dryer_on_branch_circuit(hass: HomeAssistant, entry, freezer)
     )
     set_power(hass, "sensor.em_c3_power", 1530)
     await advance(hass, freezer, 25)
+    second = (await todo_items(hass))[0]
+    await hass.services.async_call(
+        "todo", "update_item",
+        {"entity_id": LOG, "item": second["uid"], "status": "completed"}, blocking=True,
+    )
     assert hass.states.get(LAST).attributes["circuit_map"] == {
-        "Energy Monitor 16 C3 power": ["Living room, west wall", "Living room, couch"]
+        "C3 · Energy Monitor 16 C3 power": ["Living room, west wall", "Living room, couch"]
     }
 
 
@@ -215,6 +233,10 @@ async def test_unmonitored_outlet(hass: HomeAssistant, entry, freezer):
     await advance(hass, freezer, 25)
     [item] = await todo_items(hass)
     assert item["summary"] == "Garage → Unmonitored circuit"
+    await hass.services.async_call(
+        "todo", "update_item",
+        {"entity_id": LOG, "item": item["uid"], "status": "completed"}, blocking=True,
+    )
     assert hass.states.get(LAST).attributes["circuit_map"] == {
         "Unmonitored circuit (Total Power B)": ["Garage"]
     }

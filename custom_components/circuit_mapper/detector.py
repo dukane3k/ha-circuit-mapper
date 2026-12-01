@@ -114,6 +114,14 @@ class StepDetector:
             if not self._channels[e].is_mains and self._channels[e].active
         ]
 
+    def logged_channels(self) -> list[str]:
+        """Active branch channels whose rise has already been finalized."""
+        return [
+            e
+            for e in self.active_channels()
+            if self._channels[e].rise is None or self._channels[e].rise.consumed
+        ]
+
     def reset(self) -> None:
         """Forget all history and pending rises."""
         for ch in self._channels.values():

@@ -1,13 +1,22 @@
 {
   "domain": "circuit_mapper",
   "name": "Circuit Mapper",
-  "after_dependencies": ["notify"],
-  "codeowners": ["@dukane3k"],
+  "after_dependencies": [
+    "notify"
+  ],
+  "codeowners": [
+    "@dukane3k"
+  ],
   "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http",
+    "websocket_api"
+  ],
   "documentation": "https://github.com/dukane3k/ha-circuit-mapper",
   "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/dukane3k/ha-circuit-mapper/issues",
   "requirements": [],
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

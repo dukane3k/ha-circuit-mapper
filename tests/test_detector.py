@@ -177,3 +177,13 @@ def test_unknown_entity_ignored_and_reset():
     d.reset()
     assert d.finalize(100) == []
     assert d.active_channels() == []
+
+
+def test_logged_channels():
+    d = make()
+    d.update("sensor.b1", 1550, 15)
+    assert d.logged_channels() == []
+    d.finalize(40)
+    assert d.logged_channels() == ["sensor.b1"]
+    d.update("sensor.b1", 50, 45)
+    assert d.logged_channels() == []
