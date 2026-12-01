@@ -99,7 +99,7 @@ Tips:
 ## Development
 
 ```bash
-pip install -r requirements_test.txt
+python scripts/install_test_deps.py
 pytest
 ```
 
